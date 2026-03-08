@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Eid-er Salami & Survival Kit 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --teal: #008080; --teal-dark: #005f5f; --teal-light: #00b3b3;
+  --gold: #FFD700; --white: #ffffff;
+  --glass: rgba(255,255,255,0.10); --glass-border: rgba(255,255,255,0.20);
+  --shadow: 0 8px 32px rgba(0,0,0,0.25);
+  --neon-teal: 0 0 16px #00ffff88, 0 0 40px #008080aa;
+  --neon-gold: 0 0 16px #FFD70088, 0 0 40px #ffd70055;
+  --radius: 20px;
+  --font-head: 'Fredoka One', cursive;
+  --font-body: 'Poppins', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: #001a1a; color: var(--white); min-height: 100vh; overflow-x: hidden; }
+
+#stars-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.float-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.float-bg span { position: absolute; font-size: clamp(1.2rem,3vw,2.2rem); opacity: 0.13; animation: floatUp linear infinite; }
+@keyframes floatUp {
+  0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10%,90% { opacity: 0.13; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+.wrapper { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 0 16px 80px; }
+
+/* HERO */
+.hero { text-align: center; padding: 60px 0 30px; }
+.hero-moon { font-size: clamp(3rem,10vw,5.5rem); display: block; animation: moonFloat 3s ease-in-out infinite; filter: drop-shadow(0 0 20px #FFD70088); }
+@keyframes moonFloat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-14px) rotate(5deg); } }
+.hero h1 { font-family: var(--font-head); font-size: clamp(1.8rem,7vw,3.5rem); background: linear-gradient(135deg,var(--gold) 0%,#fff 50%,var(--teal-light) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.15; margin: 12px 0 8px; filter: drop-shadow(0 0 10px #FFD70055); }
+.hero p { font-size: clamp(0.85rem,2.5vw,1.05rem); color: rgba(255,255,255,0.7); max-width: 480px; margin: 0 auto 24px; }
+
+.name-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.name-row input { padding: 12px 20px; border-radius: 50px; border: 2px solid var(--glass-border); background: var(--glass); color: #fff; font-family: var(--font-body); font-size: 0.95rem; outline: none; flex: 1; min-width: 180px; max-width: 280px; backdrop-filter: blur(10px); transition: border .3s, box-shadow .3s; }
+.name-row input::placeholder { color: rgba(255,255,255,0.45); }
+.name-row input:focus { border-color: var(--gold); box-shadow: var(--neon-gold); }
+
+.btn-primary { padding: 12px 26px; border-radius: 50px; background: linear-gradient(135deg,var(--gold),#ffb300); color: #001a1a; font-family: var(--font-head); font-size: 1rem; border: none; cursor: pointer; box-shadow: var(--neon-gold); transition: transform .2s; white-space: nowrap; }
+.btn-primary:hover { transform: translateY(-2px) scale(1.04); }
+
+/* CARD */
+.card { background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(18px); border-radius: var(--radius); padding: clamp(20px,5vw,36px); margin-bottom: 28px; box-shadow: var(--shadow); transition: transform .3s; position: relative; overflow: hidden; }
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,var(--teal),var(--gold),var(--teal)); background-size: 200%; animation: shimmerLine 3s linear infinite; }
+@keyframes shimmerLine { 0% { background-position: 0%; } 100% { background-position: 200%; } }
+.card:hover { transform: translateY(-3px); }
+
+.section-icon { font-size: 2rem; margin-bottom: 6px; display: block; }
+.section-title { font-family: var(--font-head); font-size: clamp(1.2rem,4vw,1.7rem); color: var(--gold); margin-bottom: 6px; }
+.section-sub { font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-bottom: 18px; }
+
+/* QUIZ */
+.quiz-step { display: none; }
+.quiz-step.active { display: block; animation: fadeSlide .4s ease; }
+@keyframes fadeSlide { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform: translateX(0); } }
+.quiz-q { font-size: clamp(.95rem,2.8vw,1.1rem); font-weight: 600; margin-bottom: 14px; }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt { padding: 12px 18px; border-radius: 14px; border: 1.5px solid var(--glass-border); background: rgba(0,128,128,0.15); color: #fff; font-family: var(--font-body); font-size: .92rem; cursor: pointer; transition: all .2s; text-align: left; }
+.quiz-opt:hover { background: rgba(0,128,128,0.4); border-color: var(--teal-light); transform: translateX(4px); }
+.quiz-opt.selected { background: linear-gradient(90deg,var(--teal),#005f5f); border-color: var(--gold); box-shadow: var(--neon-teal); }
+
+.quiz-progress { display: flex; gap: 6px; margin-bottom: 18px; }
+.quiz-dot { height: 6px; flex: 1; border-radius: 3px; background: rgba(255,255,255,0.15); transition: background .3s; }
+.quiz-dot.done { background: var(--gold); }
+
+/* GAUGE */
+.gauge-wrap { display: none; text-align: center; }
+.gauge-wrap.show { display: block; animation: fadeSlide .5s ease; }
+.gauge-svg { width: 240px; max-width: 90%; margin: 0 auto 14px; display: block; }
+.gauge-result-text { font-family: var(--font-head); font-size: clamp(1.1rem,3.5vw,1.5rem); color: var(--gold); margin: 8px 0 4px; }
+.gauge-sub { font-size: .82rem; color: rgba(255,255,255,0.55); }
+.taka-amount { font-family: var(--font-head); font-size: 2.2rem; color: var(--gold); margin: 6px 0; }
+
+.btn-secondary { padding: 11px 24px; border-radius: 50px; background: transparent; border: 2px solid var(--teal-light); color: var(--teal-light); font-family: var(--font-head); font-size: .95rem; cursor: pointer; transition: all .2s; margin-top: 12px; }
+.btn-secondary:hover { background: var(--teal-dark); color: #fff; }
+
+/* BANK */
+.bank-input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.bank-input { flex: 1; min-width: 150px; padding: 13px 18px; border-radius: 14px; border: 2px solid var(--glass-border); background: rgba(0,0,0,0.3); color: #fff; font-family: var(--font-body); font-size: 1rem; outline: none; transition: border .3s; }
+.bank-input:focus { border-color: var(--teal-light); }
+.bank-input::placeholder { color: rgba(255,255,255,0.35); }
+.flying-money-container { position: relative; height: 80px; overflow: hidden; margin: 10px 0; }
+.flying-note { position: absolute; font-size: 1.8rem; animation: flyToMom 1.2s ease-in forwards; pointer-events: none; }
+@keyframes flyToMom { 0% { left:10%;top:50%;opacity:1;transform:scale(1) rotate(0deg); } 60% { left:70%;top:10%;opacity:1;transform:scale(.6) rotate(25deg); } 100% { left:90%;top:0%;opacity:0;transform:scale(.2) rotate(60deg); } }
+.bank-msg { background: linear-gradient(135deg,rgba(0,128,128,.3),rgba(0,0,0,.4)); border: 1px solid var(--teal-light); border-radius: 14px; padding: 14px 18px; font-size: .9rem; line-height: 1.6; display: none; margin-top: 10px; animation: fadeSlide .4s ease; }
+.bank-msg.show { display: block; }
+.bank-msg strong { color: var(--gold); }
+
+/* REPLY */
+.reply-box { background: rgba(0,0,0,.35); border: 1.5px solid var(--glass-border); border-radius: 14px; padding: 18px 20px; font-size: clamp(.9rem,2.5vw,1.05rem); line-height: 1.65; min-height: 70px; display: flex; align-items: center; justify-content: center; text-align: center; color: rgba(255,255,255,.88); margin: 16px 0; font-style: italic; }
+.reply-box.pop { animation: popIn .35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { 0% { transform:scale(.85);opacity:0; } 100% { transform:scale(1);opacity:1; } }
+
+/* CERTIFICATE */
+.cert-capture-wrap { background: #001a1a; padding: 10px; border-radius: 18px; margin-top: 10px; }
+.cert-box { background: linear-gradient(135deg,#002a2a,#001515); border: 2px solid var(--gold); border-radius: 18px; padding: 28px 24px; text-align: center; position: relative; }
+.cert-corner { position: absolute; font-size: 1.4rem; }
+.cert-corner.tl { top: 12px; left: 14px; }
+.cert-corner.tr { top: 12px; right: 14px; }
+.cert-header { font-family: var(--font-head); font-size: clamp(.75rem,2vw,.95rem); color: rgba(255,215,0,.7); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+.cert-title { font-family: var(--font-head); font-size: clamp(1.3rem,5vw,2rem); color: var(--gold); margin-bottom: 10px; }
+.cert-name { font-family: var(--font-head); font-size: clamp(1.5rem,5vw,2.2rem); color: #fff; margin: 8px 0; }
+.cert-rank { display: inline-block; background: linear-gradient(135deg,var(--gold),#ffb300); color: #001a1a; font-family: var(--font-head); font-size: 1rem; padding: 6px 20px; border-radius: 50px; margin: 10px 0 14px; }
+.cert-desc { font-size: .82rem; color: rgba(255,255,255,.5); margin-bottom: 16px; }
+.cert-seal { font-size: 3rem; }
+.cert-date { font-size: .72rem; color: rgba(255,215,0,.4); margin-top: 8px; }
+
+.cert-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+.btn-download { padding: 11px 22px; border-radius: 50px; background: linear-gradient(135deg,#008080,#005f5f); color: #fff; border: none; font-family: var(--font-head); font-size: .95rem; cursor: pointer; transition: transform .2s; display: flex; align-items: center; gap: 7px; box-shadow: var(--neon-teal); }
+.btn-download:hover { transform: translateY(-2px); }
+.btn-download:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+.btn-whatsapp { padding: 11px 22px; border-radius: 50px; background: #25D366; color: #fff; border: none; font-family: var(--font-head); font-size: .95rem; cursor: pointer; transition: transform .2s; display: flex; align-items: center; gap: 7px; }
+.btn-whatsapp:hover { transform: translateY(-2px); }
+
+/* CONFETTI */
+.confetti-piece { position: fixed; border-radius: 2px; opacity: 0; animation: confettiFall 2.5s ease-in forwards; pointer-events: none; z-index: 9999; }
+@keyframes confettiFall { 0% { transform: translateY(-20px) rotateZ(0deg); opacity:1; } 100% { transform: translateY(100vh) rotateZ(720deg); opacity:0; } }
+
+.kaching-ripple { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: var(--font-head); font-size: 3rem; color: var(--gold); z-index: 9998; pointer-events: none; animation: kachingPop .8s ease-out forwards; }
+@keyframes kachingPop { 0% { opacity:1; transform:translate(-50%,-50%) scale(.5); } 50% { opacity:1; transform:translate(-50%,-50%) scale(1.3); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.6) translateY(-40px); } }
+
+.divider { display: flex; align-items: center; gap: 12px; margin: 10px 0 24px; opacity: .3; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--white); }
+.divider span { font-size: 1.2rem; }
+
+.tagline-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,215,0,.12); border: 1px solid rgba(255,215,0,.3); border-radius: 50px; padding: 5px 14px; font-size: .78rem; color: rgba(255,215,0,.85); margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .55s ease, transform .55s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #001a1a; border: 1.5px solid var(--gold); color: #fff; padding: 12px 24px; border-radius: 50px; font-family: var(--font-body); font-size: .9rem; z-index: 99999; opacity: 0; pointer-events: none; transition: opacity .3s; white-space: nowrap; box-shadow: var(--neon-gold); }
+.toast.show { opacity: 1; }
+
+/* FOOTER */
+footer { text-align: center; padding: 36px 16px 20px; border-top: 1px solid rgba(255,255,255,.1); margin-top: 40px; }
+.footer-links { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+.footer-links a { color: rgba(255,255,255,.55); text-decoration: none; font-size: .88rem; transition: color .2s; display: flex; align-items: center; gap: 5px; }
+.footer-links a:hover { color: var(--gold); }
+.footer-copy { font-size: .78rem; color: rgba(255,255,255,.3); }
+
+@media (max-width: 480px) {
+  .cert-actions { flex-direction: column; align-items: stretch; }
+  .btn-primary, .btn-whatsapp, .btn-secondary, .btn-download { width: 100%; justify-content: center; }
+  .name-row { flex-direction: column; align-items: stretch; }
+  .name-row input { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="float-bg" id="floatBg"></div>
+<div class="toast" id="toast"></div>
+
+<div class="wrapper">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="hero-moon">🌙</span>
+    <div class="tagline-badge">🎊 ঈদ ২০২৬ স্পেশাল</div>
+    <h1>Eid-er Salami &<br/>Survival Kit</h1>
+    <p>সালামি হিসাব করো, আম্মুকে দাও, আত্মীয়দের থেকে বাঁচো – সবই এক জায়গায় 😂</p>
+    <div class="name-row">
+      <input type="text" id="userName" placeholder="তোমার নাম লিখো..." maxlength="32"/>
+      <button class="btn-primary" onclick="saveName()">শুরু করো 🚀</button>
+    </div>
+    <div id="greetMsg" style="font-size:.9rem;color:var(--gold);min-height:20px;margin-top:6px;"></div>
+  </header>
+
+  <div class="divider"><span>🌟</span></div>
+
+  <!-- QUIZ -->
+  <section class="card reveal">
+    <span class="section-icon">🎯</span>
+    <div class="section-title">সালামি সম্ভাবনা মিটার</div>
+    <div class="section-sub">৩টি প্রশ্নের উত্তর দাও, জানো কপালে কী আছে</div>
+    <div class="quiz-progress">
+      <div class="quiz-dot" id="dot0"></div>
+      <div class="quiz-dot" id="dot1"></div>
+      <div class="quiz-dot" id="dot2"></div>
+    </div>
+    <div class="quiz-step active" id="step0">
+      <p class="quiz-q">১. ঈদে তুমি কতবার সালাম দিলে? 🙏</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="selectOpt(0,0,10)">একবারও না, মুরব্বিরা আমার আগে সালাম দিয়ে ফেলে 😅</button>
+        <button class="quiz-opt" onclick="selectOpt(0,1,40)">৫-১০ বার, কিন্তু মোবাইলে চোখ থেকেই 📱</button>
+        <button class="quiz-opt" onclick="selectOpt(0,2,70)">২০+ বার, পাড়ার প্রতিটি দরজায় নক করেছি 🚪</button>
+        <button class="quiz-opt" onclick="selectOpt(0,3,100)">সারাদিন সালাম দিয়েছি, হাত ব্যথা হয়ে গেছে 🏆</button>
+      </div>
+    </div>
+    <div class="quiz-step" id="step1">
+      <p class="quiz-q">২. অতিথিদের চা-নাশতা দিলে? ☕</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="selectOpt(1,0,0)">না, আম্মু করেছে – আমি শুধু খেয়েছি 🍖</button>
+        <button class="quiz-opt" onclick="selectOpt(1,1,30)">এককাপ চা এগিয়ে দিয়েছি 😏</button>
+        <button class="quiz-opt" onclick="selectOpt(1,2,65)">পুরো ট্রে নিয়ে ঘুরেছি, মিষ্টিও দিয়েছি 🎂</button>
+        <button class="quiz-opt" onclick="selectOpt(1,3,100)">রান্নাঘরে আম্মুকে সাহায্যও করেছি! 👨‍🍳</button>
+      </div>
+    </div>
+    <div class="quiz-step" id="step2">
+      <p class="quiz-q">৩. তোমার মামারা কতটা কিপটে? 💸</p>
+      <div class="quiz-options">
+        <button class="quiz-opt" onclick="selectOpt(2,0,100)">মামা = ATM, দেখলেই টাকা বের হয় 🏧</button>
+        <button class="quiz-opt" onclick="selectOpt(2,1,60)">মামা ঠিকঠাক, দেন কিন্তু একটু দেরিতে 😐</button>
+        <button class="quiz-opt" onclick="selectOpt(2,2,25)">মামা "পরেরবার" বলে চলে যান 😂</button>
+        <button class="quiz-opt" onclick="selectOpt(2,3,0)">মামা নিজেই আমার থেকে সালামি নিয়ে গেছেন 💀</button>
+      </div>
+    </div>
+    <div class="gauge-wrap" id="gaugeWrap">
+      <svg class="gauge-svg" viewBox="0 0 220 130">
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff4444"/>
+            <stop offset="50%" stop-color="#FFD700"/>
+            <stop offset="100%" stop-color="#00ff88"/>
+          </linearGradient>
+        </defs>
+        <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="16" stroke-linecap="round"/>
+        <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+        <line id="gaugeNeedle" x1="110" y1="110" x2="110" y2="30" stroke="white" stroke-width="3" stroke-linecap="round" transform="rotate(-90, 110, 110)"/>
+        <circle cx="110" cy="110" r="7" fill="white"/>
+        <text x="18" y="128" fill="rgba(255,255,255,0.4)" font-size="10">😢</text>
+        <text x="193" y="128" fill="rgba(255,255,255,0.4)" font-size="10">🤑</text>
+      </svg>
+      <div id="gaugePercent" class="taka-amount">0%</div>
+      <div class="gauge-result-text" id="gaugeResultText">হিসাব চলছে...</div>
+      <div class="gauge-sub" id="gaugeResultSub"></div>
+      <button class="btn-secondary" onclick="resetQuiz()">🔄 আবার চেষ্টা করো</button>
+    </div>
+  </section>
+
+  <!-- AMMUR BANK -->
+  <section class="card reveal">
+    <span class="section-icon">👛</span>
+    <div class="section-title">আম্মুর ব্যাংক</div>
+    <div class="section-sub">সালামির টাকা লিখো – আম্মু এলে আর থাকবে না 😅</div>
+    <div class="bank-input-row">
+      <input type="number" class="bank-input" id="salamiAmount" placeholder="মোট সালামি (টাকায়)" min="0"/>
+      <button class="btn-primary" onclick="sendToAmmur()">ওয়ালেটে সেভ করুন 💸</button>
+    </div>
+    <div class="flying-money-container" id="flyZone"></div>
+    <div class="bank-msg" id="bankMsg">
+      <strong>✅ লেনদেন সম্পন্ন!</strong><br/>
+      টাকা এখন আম্মুর কাছে <strong>নিরাপদ</strong>।<br/>
+      বিয়ের পর <em>(হয়তো)</em> পাবেন। 😭 তোমার <strong id="sentAmount"></strong> টাকা গেছে।
+    </div>
+  </section>
+
+  <!-- REPLY GENERATOR -->
+  <section class="card reveal">
+    <span class="section-icon">🛡️</span>
+    <div class="section-title">আত্মীয় ডিফেন্স কিট</div>
+    <div class="section-sub">"বিয়ে কবে?" প্রশ্ন থেকে বাঁচার জাদুর বোতাম</div>
+    <button class="btn-primary" onclick="generateReply()" style="width:100%;font-size:1.05rem;padding:15px;">
+      😤 "বিয়ে কবে?" প্রশ্ন থেকে বাঁচাও!
+    </button>
+    <div class="reply-box" id="replyBox">
+      <span style="color:rgba(255,255,255,0.3);">বাটন চাপো, জাদু দেখো ✨</span>
+    </div>
+    <div style="text-align:center;margin-top:6px;">
+      <button class="btn-secondary" onclick="copyReply()">📋 কপি করো</button>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="card reveal">
+    <span class="section-icon">🏅</span>
+    <div class="section-title">সালামি হান্টার সার্টিফিকেট</div>
+    <div class="section-sub">তোমার অর্জন Gallery-তে সেভ করো বা শেয়ার করো</div>
+
+    <!-- Captured as image — no ::before/::after (not captured by html2canvas) -->
+    <div id="certCapture" style="background:#001a1a;padding:10px;border-radius:18px;">
+      <div class="cert-box">
+        <span class="cert-corner tl">🌟</span>
+        <span class="cert-corner tr">🌟</span>
+        <div class="cert-header">🌙 গণপ্রজাতন্ত্রী ঈদ কমিটি 🌙</div>
+        <div class="cert-title">সালামি হান্টার সনদপত্র</div>
+        <div style="font-size:.85rem;color:rgba(255,255,255,.45);margin-bottom:6px;">এই মর্মে সার্টিফাই করা যাইতেছে যে,</div>
+        <div class="cert-name" id="certName">তোমার নাম</div>
+        <div class="cert-rank" id="certRank">🏆 মাস্টার সালামি হান্টার</div>
+        <div class="cert-desc" id="certDesc">কুইজ স্কোর অনুযায়ী র‌্যাংক পাবে</div>
+        <div class="cert-seal">🥇</div>
+        <div class="cert-date">ঈদুল ফিতর ২০২৬ • বাংলাদেশ</div>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button class="btn-primary" onclick="updateCert()">🔄 আপডেট করো</button>
+      <button class="btn-download" id="dlBtn" onclick="downloadCertImage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-7 2h14v2H5v-2z"/></svg>
+        📸 গ্যালারিতে সেভ করো
+      </button>
+      <button class="btn-whatsapp" onclick="shareWhatsApp()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp শেয়ার
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="https://www.facebook.com/ena.mul.960068/" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Facebook
+    </a>
+    <a href="https://github.com/enamul-007" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>GitHub
+    </a>
+    <a href="mailto:anamulkhan523@gmail.com">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3v18h24V3H0zm21.518 2L12 13.711 2.482 5h19.036zM2 19V7.183l10 8.104 10-8.104V19H2z"/></svg>Email
+    </a>
+  </div>
+  <div class="footer-copy">© Enamul Haque 🌙 ঈদ মোবারক!</div>
+</footer>
+
+<script>
+// ── STARS ──
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+function initStars(){ stars=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.5+.3,a:Math.random(),da:(Math.random()-.5)*.008})); }
+function drawStars(){ ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.a+=s.da; if(s.a>1||s.a<0)s.da*=-1; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${s.a})`; ctx.fill(); }); requestAnimationFrame(drawStars); }
+window.addEventListener('resize',()=>{ resizeCanvas(); initStars(); });
+resizeCanvas(); initStars(); drawStars();
+
+// ── FLOAT EMOJIS ──
+['🌙','⭐','🎊','💰','💵','🌟','🥰','🎁','🌙','💫'].forEach(em=>{
+  const s=document.createElement('span'); s.textContent=em;
+  s.style.left=(Math.random()*95)+'%';
+  s.style.animationDuration=(12+Math.random()*14)+'s';
+  s.style.animationDelay=(Math.random()*10)+'s';
+  document.getElementById('floatBg').appendChild(s);
+});
+
+// ── SCROLL REVEAL ──
+new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting)e.target.classList.add('visible'); }),{threshold:.12})
+  .observe=function(el){ el; }; // override below
+const io=new IntersectionObserver(entries=>entries.forEach(e=>{ if(e.isIntersecting)e.target.classList.add('visible'); }),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(r=>io.observe(r));
+
+// ── TOAST ──
+function showToast(msg,dur=3000){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),dur); }
+
+// ── STATE ──
+let quizScores=[null,null,null], quizScore=0, userName='';
+
+// ── NAME ──
+function saveName(){
+  userName=document.getElementById('userName').value.trim()||'বন্ধু';
+  document.getElementById('greetMsg').textContent=`ঈদ মোবারক, ${userName}! 🌙 চলো শুরু করি!`;
+  updateCert();
+}
+
+// ── QUIZ ──
+function selectOpt(step,optIdx,score){
+  document.querySelectorAll(`#step${step} .quiz-opt`).forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll(`#step${step} .quiz-opt`)[optIdx].classList.add('selected');
+  quizScores[step]=score;
+  document.getElementById(`dot${step}`).classList.add('done');
+  setTimeout(()=>{
+    if(step<2){ document.getElementById(`step${step}`).classList.remove('active'); document.getElementById(`step${step+1}`).classList.add('active'); }
+    else showGauge();
+  },380);
+}
+
+function showGauge(){
+  document.getElementById('step2').classList.remove('active');
+  quizScore=Math.round(quizScores.reduce((a,b)=>a+(b||0),0)/3);
+  document.getElementById('gaugeWrap').classList.add('show');
+  let cur=0;
+  const anim=setInterval(()=>{
+    cur=Math.min(cur+2,quizScore);
+    document.getElementById('gaugeArc').setAttribute('stroke-dashoffset',283-(283*cur/100));
+    document.getElementById('gaugeNeedle').setAttribute('transform',`rotate(${-90+(cur*1.8)},110,110)`);
+    document.getElementById('gaugePercent').textContent=cur+'%';
+    if(cur>=quizScore){ clearInterval(anim); showGaugeResult(quizScore); }
+  },20);
+}
+
+const gaugeResults=[
+  {max:20,text:'😭 কপালে এবারও মুড়ি-মাখা',sub:'ভাইয়া, সালাম দেওয়ার অভ্যাস করতে হবে 😅'},
+  {max:40,text:'😐 ৫০০ টাকা হতে পারে',sub:'মামা মুডে থাকলে হয়তো ১০০০ও পাবে'},
+  {max:60,text:'😊 ২,০০০-৩,০০০ টাকা!',sub:'বেশ ভালো! আম্মু আসার আগেই খরচ করো 🏃'},
+  {max:80,text:'🤑 ৫,০০০ টাকা জুটবে!',sub:'মোবাইল রিচার্জ করে বাকিটা লুকিয়ে রাখো 😏'},
+  {max:100,text:'🎉 জ্যাকপট: ১০,০০০ টাকা!',sub:'তুমি সালামি হান্টিংয়ে লিজেন্ড! 🏆'}
+];
+function showGaugeResult(score){
+  const res=gaugeResults.find(r=>score<=r.max)||gaugeResults[gaugeResults.length-1];
+  document.getElementById('gaugeResultText').textContent=res.text;
+  document.getElementById('gaugeResultSub').textContent=res.sub;
+  if(score>=80)launchConfetti();
+  updateCert();
+}
+function resetQuiz(){
+  quizScores=[null,null,null]; quizScore=0;
+  document.querySelectorAll('.quiz-step').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.quiz-dot').forEach(d=>d.classList.remove('done'));
+  document.getElementById('step0').classList.add('active');
+  document.getElementById('gaugeWrap').classList.remove('show');
+  document.getElementById('gaugePercent').textContent='0%';
+  document.getElementById('gaugeArc').setAttribute('stroke-dashoffset','283');
+  document.getElementById('gaugeNeedle').setAttribute('transform','rotate(-90,110,110)');
+}
+
+// ── AMMUR BANK ──
+function sendToAmmur(){
+  const val=document.getElementById('salamiAmount').value;
+  if(!val||val<=0){ document.getElementById('salamiAmount').focus(); return; }
+  kaChing();
+  const flyZone=document.getElementById('flyZone'); flyZone.innerHTML='';
+  ['💵','💴','💶','💸','💰','🤑'].forEach((em,i)=>{
+    const n=document.createElement('span'); n.className='flying-note'; n.textContent=em;
+    n.style.left=(10+Math.random()*40)+'%'; n.style.top=(30+Math.random()*40)+'%';
+    n.style.animationDelay=(i*.12)+'s'; flyZone.appendChild(n);
+  });
+  document.getElementById('sentAmount').textContent=parseInt(val).toLocaleString()||val;
+  setTimeout(()=>document.getElementById('bankMsg').classList.add('show'),700);
+}
+
+// ── KA-CHING ──
+function kaChing(){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=ac.createOscillator(),gain=ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(880,ac.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1760,ac.currentTime+.05);
+    osc.frequency.exponentialRampToValueAtTime(1320,ac.currentTime+.15);
+    gain.gain.setValueAtTime(.3,ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);
+    osc.start(); osc.stop(ac.currentTime+.5);
+    const r=document.createElement('div'); r.className='kaching-ripple'; r.textContent='💰 Ka-ching!';
+    document.body.appendChild(r); setTimeout(()=>r.remove(),900);
+  }catch(e){}
+}
+
+// ── REPLY ──
+const replies=[
+  "🚀 Elon Musk-এর বিয়েতে দাওয়াত পাওয়ার পর আমারটা ভাববো।",
+  "📅 যখন আপনার প্রশ্নের উত্তর দেওয়ার ইচ্ছা হবে, তখন।",
+  "🤖 AI আমার জন্য সঙ্গী খুঁজছে, প্রসেসিং চলছে...",
+  "🌍 দেশের অর্থনীতি স্থিতিশীল হলে চিন্তা করব।",
+  "💡 Netflix-এ ভালো রোমান্টিক সিরিজ শেষ হলে ভাবব।",
+  "📱 আমার ফোনের ব্যাটারি ১০০% হলে ভাবব।",
+  "🎯 আপনার ছেলে/মেয়ের বিয়ে হলে আমার কথা মনে করিয়ে দেবেন।",
+  "🌙 পরের চাঁদ রাতে জিজ্ঞেস করবেন, এখন চাঁদ দেখছি।",
+  "💸 সালামির টাকা দিলে ৬ মাসের মধ্যে ভেবে দেখব।",
+  "🦅 Freedom হলো বিয়ের আগের সবচেয়ে বড় সম্পদ, ধরে রাখছি।",
+  "😴 ঘুমের মধ্যে স্বপ্নে দেখব, জেগে জানাব।",
+  "📊 Google Sheets-এ টাইমলাইন তৈরি করছি, সম্পন্ন হলে শেয়ার করব।"
+];
+let lastReplyIdx=-1;
+function generateReply(){
+  let idx; do{ idx=Math.floor(Math.random()*replies.length); }while(idx===lastReplyIdx);
+  lastReplyIdx=idx;
+  const box=document.getElementById('replyBox');
+  box.classList.remove('pop'); void box.offsetWidth;
+  box.innerHTML=`<span style="font-size:2rem;margin-right:8px;">😤</span>${replies[idx]}`;
+  box.classList.add('pop');
+}
+function copyReply(){
+  const text=document.getElementById('replyBox').innerText;
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>showToast('✅ কপি হয়ে গেছে!'));
+}
+
+// ── CERTIFICATE ──
+const certRanks=[
+  {max:20,rank:'😢 শূন্য হাতে ফেরা',desc:'এবারের ঈদে সালামি সংগ্রহ শূন্য। মুরব্বিরা মুখ ফিরিয়ে নিয়েছেন।'},
+  {max:40,rank:'😐 নবীন সালামি শিক্ষার্থী',desc:'সালাম দিতে শিখেছ কিন্তু ক্যারিয়ার শুরু হয়নি।'},
+  {max:60,rank:'😊 মধ্যবিত্ত সালামি সংগ্রাহক',desc:'মোটামুটি ঠিকঠাক। উন্নতির সুযোগ আছে।'},
+  {max:80,rank:'🤑 সিনিয়র সালামি অফিসার',desc:'সালামিতে তুমি এখন প্রায় প্রফেশনাল লেভেলে।'},
+  {max:100,rank:'🏆 গ্র্যান্ড মাস্টার সালামি হান্টার',desc:'সালামি সংগ্রহে তুমি জাতীয় পর্যায়ে স্বীকৃতির যোগ্য!'}
+];
+function updateCert(){
+  const name=userName||document.getElementById('userName').value.trim()||'বন্ধু';
+  document.getElementById('certName').textContent=name;
+  const r=certRanks.find(r=>quizScore<=r.max)||certRanks[certRanks.length-1];
+  document.getElementById('certRank').textContent=r.rank;
+  document.getElementById('certDesc').textContent=r.desc;
+}
+
+// ── DOWNLOAD → GALLERY ──
+function downloadCertImage(){
+  const btn=document.getElementById('dlBtn');
+  btn.disabled=true;
+  btn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="white" style="animation:spin .8s linear infinite"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg> তৈরি হচ্ছে...`;
+
+  html2canvas(document.getElementById('certCapture'),{
+    backgroundColor:'#001a1a',
+    scale:3,
+    useCORS:true,
+    allowTaint:true,
+    logging:false
+  }).then(canvas=>{
+    const name=(userName||'certificate').replace(/\s+/g,'_');
+    const fileName=`Eid_Certificate_${name}.png`;
+
+    // Mobile: Web Share API → saves directly to gallery
+    if(navigator.share){
+      canvas.toBlob(blob=>{
+        const file=new File([blob],fileName,{type:'image/png'});
+        const shareData={title:'আমার সালামি সার্টিফিকেট 🏆',text:'ঈদ মোবারক! আমার সার্টিফিকেট দেখো 🌙',files:[file]};
+        if(navigator.canShare && navigator.canShare(shareData)){
+          navigator.share(shareData)
+            .then(()=>{ showToast('✅ শেয়ার/সেভ সম্পন্ন! গ্যালারি চেক করো 📸'); launchConfetti(); resetDlBtn(); })
+            .catch(()=>{ directDownload(canvas,fileName); });
+        } else {
+          directDownload(canvas,fileName);
+        }
+      },'image/png');
+    } else {
+      // Desktop: direct download
+      directDownload(canvas,fileName);
+    }
+  }).catch(()=>{ showToast('❌ আবার চেষ্টা করো'); resetDlBtn(); });
+}
+
+function directDownload(canvas,fileName){
+  const a=document.createElement('a');
+  a.download=fileName;
+  a.href=canvas.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('✅ ডাউনলোড হয়েছে! গ্যালারি/Downloads চেক করো 📁');
+  launchConfetti();
+  resetDlBtn();
+}
+
+function resetDlBtn(){
+  const btn=document.getElementById('dlBtn');
+  btn.disabled=false;
+  btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-7 2h14v2H5v-2z"/></svg> 📸 গ্যালারিতে সেভ করো`;
+}
+
+// ── WHATSAPP ──
+function shareWhatsApp(){
+  const name=userName||'আমি';
+  const amount=document.getElementById('salamiAmount').value||'???';
+  const rank=document.getElementById('certRank').textContent;
+  window.open(`https://wa.me/?text=${encodeURIComponent(`🌙 ঈদ মোবারক! আমি "${name}" এবার ${amount} টাকা সালামি পাব!\nআমার র‌্যাংক: ${rank} 🏆\n\nতোমার কপালে কী আছে দেখো 👉 https://enamul-007.github.io/eid-kit`)}`, '_blank');
+}
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const colors=['#FFD700','#00ffaa','#ff6b6b','#00b3ff','#ff9fff','#ffffff'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.left=(Math.random()*100)+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=(Math.random()*1.5)+'s';
+    p.style.animationDuration=(2+Math.random()*1.5)+'s';
+    p.style.width=(8+Math.random()*8)+'px';
+    p.style.height=(10+Math.random()*10)+'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+updateCert();
+</script>
+</body>
+</html>
